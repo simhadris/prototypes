@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luma Growth — Bet Prototypes</title>
+<style>
+  :root{
+    --bg:#0a0a0b; --side:#0d0d0f; --card:#151517; --card2:#1c1c20; --line:#26262b;
+    --hair:#1c1c20; --tx:#f3f3f5; --mut:#86868f; --soft:#bdbdc4; --accent:#6c8cff;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#000;color:var(--tx);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;min-height:100vh}
+  button{font-family:var(--sans)}
+  /* ---- prototype switcher (not part of the simulated app) ---- */
+  .switch{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#0e0e10;
+    border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .switch .lbl{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px;margin-right:6px}
+  .switch .mk{width:22px;height:22px;border-radius:6px;
+    background:conic-gradient(from 130deg,#6c8cff,#27e0b3,#b07cff,#6c8cff)}
+  .switch .lbl span{color:var(--mut);font-weight:500}
+  .tabs{display:flex;gap:7px;flex-wrap:wrap}
+  .tab{background:transparent;border:1px solid var(--line);color:var(--soft);border-radius:20px;
+    padding:7px 14px;font-size:13px;cursor:pointer;transition:.15s}
+  .tab:hover{border-color:#3a3a42;color:var(--tx)}
+  .tab.on{background:#fff;color:#000;border-color:#fff;font-weight:600}
+  .disc{margin-left:auto;color:var(--mut);font-size:11px;border:1px solid var(--line);
+    padding:5px 11px;border-radius:20px}
+  /* ---- strategic mini-header ---- */
+  .ctx{padding:18px 24px 6px;max-width:1180px;margin:0 auto;width:100%}
+  .ctx .tg{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:var(--accent)}
+  .ctx.p2 .tg{color:#27e0b3}.ctx.p3 .tg{color:#b07cff}
+  .ctx h1{font-size:21px;margin:5px 0 6px;font-weight:650;letter-spacing:-.2px}
+  .ctx .why{display:inline-flex;gap:9px;align-items:flex-start;background:var(--card);
+    border:1px solid var(--line);border-radius:10px;padding:9px 13px;max-width:900px}
+  .ctx .why b{color:#27e0b3;font-size:11px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;padding-top:1px}
+  .ctx .why span{color:var(--soft);font-size:12.5px;line-height:1.45}
+  /* ---- app window ---- */
+  .frame{max-width:1180px;margin:12px auto 16px;width:calc(100% - 40px);border-radius:16px;overflow:hidden;
+    border:1px solid #2a2a30;box-shadow:0 40px 100px rgba(0,0,0,.6);background:var(--bg)}
+  .titlebar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#08080a;border-bottom:1px solid var(--hair)}
+  .tl{width:11px;height:11px;border-radius:50%}
+  .app{height:min(640px,calc(100dvh - 275px));min-height:430px;display:flex;background:var(--bg);position:relative;overflow:hidden}
+  /* ---- boards-home layout ---- */
+  .side{width:236px;flex-shrink:0;background:var(--side);border-right:1px solid var(--hair);
+    padding:14px 12px;display:flex;flex-direction:column;font-size:13.5px}
+  .acct{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:9px}
+  .av{width:26px;height:26px;border-radius:50%;background:#2a2a30;display:grid;place-items:center;font-size:12px;font-weight:600;flex-shrink:0}
+  .acct b{font-weight:600;font-size:13.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acct .cv{color:var(--mut);font-size:11px}
+  .snav{display:flex;align-items:center;gap:11px;padding:8px 9px;border-radius:9px;color:var(--soft);cursor:default;margin-top:1px}
+  .snav:hover{background:var(--card)}
+  .snav.on{background:#fff;color:#000;font-weight:600}
+  .snav .i{width:16px;height:16px;display:grid;place-items:center;opacity:.85}
+  .sdiv{height:1px;background:var(--hair);margin:11px 4px}
+  .invite{margin-top:auto;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:13px}
+  .invite b{font-size:13px}.invite p{color:var(--mut);font-size:11.5px;line-height:1.4;margin:5px 0 10px}
+  .ibtn{width:100%;border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:9px;padding:8px;font-size:12.5px;cursor:pointer}
+  .creds{margin-top:11px;border:1px solid var(--line);border-radius:20px;padding:8px;text-align:center;
+    color:var(--soft);font-size:11.5px}
+  .home{flex:1;overflow:auto;padding:34px 30px}
+  .home h2{text-align:center;font-size:25px;font-weight:600;margin-bottom:18px;letter-spacing:-.3px}
+  .prompt{max-width:720px;margin:0 auto;background:var(--card2);border:1px solid var(--line);border-radius:18px;
+    min-height:120px;padding:17px 18px;position:relative;color:var(--mut);font-size:15px}
+  .prompt .tools{position:absolute;right:14px;bottom:13px;display:flex;align-items:center;gap:13px}
+  .iconbtn{background:transparent;border:none;cursor:pointer;color:var(--mut);display:grid;place-items:center}
+  .send{width:34px;height:34px;border-radius:50%;background:#3a3a42;display:grid;place-items:center;cursor:pointer;transition:.15s}
+  .send.live{background:#fff} .send.live svg{stroke:#000}
+  .chips{max-width:720px;margin:14px auto 0;display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+  .chip{border:1px solid var(--line);background:var(--card2);color:var(--soft);border-radius:22px;padding:9px 15px;
+    font-size:13.5px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:#3a3a42;color:var(--tx)} .chip.sel{background:#fff;color:#000;border-color:#fff}
+  .tabsrow{display:flex;align-items:center;justify-content:space-between;max-width:1000px;margin:30px auto 14px}
+  .tabsrow .lf{display:flex;gap:16px;font-size:14px}.tabsrow .lf b{cursor:pointer}.tabsrow .lf .m{color:var(--mut)}
+  .sb{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 13px;color:var(--mut);font-size:12.5px}
+  .grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .bcard{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:15px;min-height:150px;
+    position:relative;overflow:hidden}
+  .bcard .ttl{font-size:13px;font-weight:650;letter-spacing:.3px;text-transform:uppercase}
+  .bcard .ed{color:var(--mut);font-size:11px;margin-top:3px}
+  .bcard .pv{margin-top:11px;border-radius:9px;height:88px;overflow:hidden;display:flex;gap:5px}
+  .bcard .pv>div{flex:1;border-radius:7px}
+  .newb{display:grid;place-items:center;border:1px dashed var(--line);background:transparent;cursor:pointer}
+  .newb .pl{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:22px;color:var(--soft)}
+  .tile{opacity:0;transform:scale(.96)} .tile.show{animation:pop .4s ease forwards}
+  /* ---- canvas layout ---- */
+  .cv-top{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--hair);background:var(--bg)}
+  .cv-top .bk{color:var(--mut);cursor:pointer;font-size:15px}
+  .cv-top .nm{font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+  .cv-top .rt{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .gear{color:var(--mut);cursor:pointer}
+  .sharebtn{background:#fff;color:#000;border:none;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer}
+  .cv-body{flex:1;display:flex;min-height:0}
+  .canvas{flex:1;position:relative;overflow:hidden;
+    background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:22px 22px;background-color:#0b0b0d}
+  .canvas-asset{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:300px;border-radius:14px;
+    overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.5);animation:pop .5s ease}
+  .asset-media{height:300px;position:relative}
+  .asset-media .play{position:absolute;inset:0;margin:auto;width:48px;height:48px;border-radius:50%;
+    background:rgba(255,255,255,.18);backdrop-filter:blur(3px);display:grid;place-items:center}
+  .asset-media .play:after{content:'';border-left:14px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+  .asset-media .wm{position:absolute;right:9px;bottom:8px;font-size:10px;color:rgba(255,255,255,.85);
+    background:rgba(0,0,0,.4);padding:3px 7px;border-radius:6px;backdrop-filter:blur(3px)}
+  .asset-cap{padding:10px 12px;font-size:12px;color:var(--soft);background:var(--card)}
+  .toolbar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:3px;
+    background:#121214;border:1px solid var(--line);border-radius:13px;padding:6px 8px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .toolbar .tb{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;cursor:pointer;color:var(--soft)}
+  .toolbar .tb:hover{background:var(--card2)} .toolbar .tb.on{background:#fff;color:#000}
+  .toolbar .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+  .zoom{position:absolute;left:16px;bottom:18px;display:flex;align-items:center;gap:4px;background:#121214;
+    border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-size:12px;color:var(--soft)}
+  .zoom span{cursor:pointer;padding:0 5px}
+  /* chat panel */
+  .chat{width:340px;flex-shrink:0;border-left:1px solid var(--hair);display:flex;flex-direction:column;background:var(--bg);min-height:0}
+  .chat-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+  .chat-h b{font-size:14px;font-weight:600}.chat-h .mn{color:var(--mut);cursor:pointer}
+  .chat-body{flex:1;overflow:auto;padding:6px 14px;display:flex;flex-direction:column;gap:12px}
+  .empty{margin:auto;color:var(--mut);font-size:13px}
+  .msg{display:flex;gap:9px;animation:fade .35s ease}
+  .msg .mav{width:24px;height:24px;border-radius:7px;flex-shrink:0;
+    background:conic-gradient(from 130deg,#6c8cff,#27e0b3,#b07cff,#6c8cff)}
+  .mb{background:var(--card);border:1px solid var(--hair);border-radius:4px 12px 12px 12px;padding:10px 13px;
+    font-size:13px;line-height:1.5;color:var(--soft);max-width:255px}
+  .mb.me{background:#23232a;border-color:#30303a;color:var(--tx);border-radius:12px 4px 12px 12px;margin-left:auto}
+  .think{color:var(--mut);font-style:italic;font-size:12.5px;display:flex;align-items:center;gap:7px}
+  .think .d{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:blink 1s infinite}
+  .chat-in{padding:13px 14px;border-top:1px solid var(--hair)}
+  .chat-in .box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+  .chat-in .ph{color:var(--mut);font-size:13.5px}
+  .chat-in .ctr{display:flex;align-items:center;gap:9px;margin-top:11px}
+  .createdd{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;
+    font-size:12px;color:var(--soft);cursor:pointer}
+  .createdd .sp{color:#b07cff}
+  .chat-in .send{margin-left:auto}
+  .cta{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px}
+  .cbtn{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:9px;padding:8px 12px;font-size:12.5px;cursor:pointer;transition:.15s}
+  .cbtn:hover{border-color:#3a3a42} .cbtn.pri{background:#fff;color:#000;border-color:#fff;font-weight:600}
+  .sheet{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:4px}
+  .plat{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;cursor:pointer;transition:.15s}
+  .plat:hover{border-color:#3a3a42}.plat.on{background:#1a1a20;border-color:#46465a}
+  .plat .pic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#000}
+  .plat .pn{font-size:13px;font-weight:600}.plat .ck{margin-left:auto;opacity:0;color:#27e0b3;font-weight:700}.plat.on .ck{opacity:1}
+  .tgl{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:4px}
+  .sw{width:38px;height:22px;border-radius:20px;background:#27e0b3;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+  .sw:after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#06231b;top:3px;right:3px;transition:.2s}
+  .sw.off{background:#3a3a44}.sw.off:after{right:19px;background:#9a9aa4}
+  .loop{margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:11px;display:flex;flex-direction:column;gap:7px;animation:fade .4s ease}
+  .loop .n{font-size:11.5px;color:var(--soft);background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:6px 9px}
+  .loop .n.hi{color:#27e0b3;border-color:#2c5}
+  .stat{display:flex;gap:18px;margin-top:11px}
+  .stat .s b{font-size:20px;color:#27e0b3;display:block;font-weight:700}.stat .s span{font-size:11px;color:var(--mut)}
+  .note{color:var(--mut);font-size:12px;margin-top:9px;line-height:1.45}
+  .ecombar{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:min(620px,80%);display:flex;flex-direction:column;gap:9px}
+  .field{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+  .field .fi{width:28px;height:28px;border-radius:8px;background:var(--card2);display:grid;place-items:center;font-size:14px}
+  .field b{font-size:13px}.field span{font-size:11.5px;color:var(--mut)}
+  .field .live{margin-left:auto;color:#27e0b3;font-size:11.5px}
+  .genbtn{align-self:center;background:#fff;color:#000;border:none;border-radius:11px;padding:11px 18px;font-size:13.5px;font-weight:600;cursor:pointer;margin-top:3px}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.94) translate(-50%,-50%)}to{opacity:1}}
+  @keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+  .g1{background:linear-gradient(135deg,#3a2a6e,#6c8cff 60%,#27e0b3)}
+  .g2{background:linear-gradient(135deg,#5a2350,#b07cff 55%,#6c8cff)}
+  .g3{background:linear-gradient(135deg,#0d4d44,#27e0b3 60%,#9bf5dd)}
+  .g4{background:linear-gradient(135deg,#6e3320,#ff9d6c 55%,#ffd36c)}
+  .g5{background:linear-gradient(135deg,#22325e,#6c8cff 60%,#b9c8ff)}
+  .g6{background:linear-gradient(135deg,#3d2960,#b07cff 60%,#27e0b3)}
+  @media(max-width:820px){.chat{display:none}.side{display:none}.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="switch">
+  <div class="lbl"><div class="mk"></div>Studio <span>· Bet Prototypes</span></div>
+  <div class="tabs">
+    <button class="tab on" data-p="onb">Agentic Onboarding</button>
+    <button class="tab" data-p="ftv">Free-to-Value</button>
+    <button class="tab" data-p="pub">Native Publishing</button>
+    <button class="tab" data-p="ecom">E-commerce Studio</button>
+  </div>
+  <div class="disc">Concept · built to match Luma's UI patterns</div>
+</div>
+<div class="ctx" id="ctx"></div>
+<div class="frame">
+  <div class="titlebar">
+    <span class="tl" style="background:#ff5f56"></span><span class="tl" style="background:#ffbd2e"></span><span class="tl" style="background:#27c93f"></span>
+  </div>
+  <div class="app" id="app"></div>
+</div>
+
+<script>
+/* ----- tiny svg icons ----- */
+const I = {
+  search:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>',
+  clock:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  share:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/></svg>',
+  bell:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a6 6 0 0112 0c0 7 3 7 3 7H3s3 0 3-7"/><path d="M10 21h4"/></svg>',
+  board:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/></svg>',
+  star:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 17l-5.3 2.6 1.1-6L3.4 9.4l6-.8z"/></svg>',
+  team:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0112 0M15 20a5 5 0 016-4"/></svg>',
+  card:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>',
+  gauge:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/></svg>',
+  gear:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 00-1.7-1l-.4-2.6h-4l-.4 2.6a7 7 0 00-1.7 1l-2.3-1-2 3.4 2 1.5a7 7 0 000 2l-2 1.5 2 3.4 2.3-1a7 7 0 001.7 1l.4 2.6h4l.4-2.6a7 7 0 001.7-1l2.3 1 2-3.4-2-1.5a7 7 0 00.1-1z"/></svg>',
+  up:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  mic:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+  clip:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11l-8.5 8.5a5 5 0 01-7-7L14 4a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8.5-8.5"/></svg>',
+  cursor:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3l16 7-7 2-2 7z"/></svg>',
+  image:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="M4 17l5-4 4 3 3-2 4 4"/></svg>',
+  video:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 9l5-3v12l-5-3z"/></svg>',
+  audio:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h2m3-5v10m4-7v4m4-8v12m3-7h2"/></svg>',
+  frame:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/></svg>',
+  pen:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4l4 4L8 20l-5 1 1-5z"/></svg>',
+  type:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><text x="3" y="18" font-size="16" font-family="sans-serif" font-weight="700">Aa</text></svg>',
+  text:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h10M7 14h6"/></svg>',
+  record:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/></svg>',
+  plus:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+};
+
+const META = {
+  onb:{ph:1,tag:"Phase 1 · Activation",h:"Agentic outcome onboarding",
+    why:"43% of users are blocked by skill, not cost. The Agent does the prompting, so time-to-value collapses, and onboarding becomes the first demo of Agents, not a tour. A static template is the fallback."},
+  ftv:{ph:1,tag:"Phase 1 · Activation",h:"Free-to-value redesign",
+    why:"The create flow paywalls the value moment today, so a 30M top of funnel leaks before activation. A bounded free tier lets users feel the magic first; the upgrade comes after value."},
+  pub:{ph:2,tag:"Phase 2 · Loops",h:"Native publishing + attribution",
+    why:"The keystone loop. Publishing directly from Luma converts the North Star proxy into the real thing and turns every shared asset into the next signup, instead of leaking distribution to CapCut and Canva."},
+  ecom:{ph:3,tag:"Phase 3 · Segments",h:"E-commerce Studio (the Maya flow)",
+    why:"Businesses publish continuously. UGC lifts conversion 25-40%, yet only 16% of brands have a UGC strategy. A week of content in one pass is the recurring-usage retention flywheel."},
+};
+
+/* ----- reusable chrome ----- */
+function sideBar(active, credits){
+  const items=[["board","Boards","onb"],["star","Discover"],["team","Team"],["card","Billing"],["gauge","Usage"]];
+  return `<div class="side">
+    <div class="acct"><div class="av">S</div><b>Sukumar Simhadri</b><span class="cv">⌄</span></div>
+    <div class="snav"><span class="i">${I.search}</span>Search</div>
+    <div class="snav"><span class="i">${I.clock}</span>Recents</div>
+    <div class="snav"><span class="i">${I.share}</span>Shared With You</div>
+    <div class="snav"><span class="i">${I.bell}</span>Notifications</div>
+    <div class="sdiv"></div>
+    <div class="acct"><div class="av" style="background:#1c1c20">z</div><b style="font-size:12px;color:var(--soft)">zp4vzsj9vz@priv…</b><span class="cv">⌄</span></div>
+    ${items.map(it=>`<div class="snav ${it[1]===active?'on':''}"><span class="i">${I[it[0]]}</span>${it[1]}</div>`).join('')}
+    <div class="invite"><b>Invite team members</b><p>Bring your team to collaborate, craft, and create together</p>
+      <button class="ibtn">Invite</button></div>
+    <div class="creds">${credits||'68% of credits remaining'}</div>
+  </div>`;
+}
+function toolbar(){
+  const ic=["cursor","image","video","audio","frame","pen","type","text","record","plus"];
+  return `<div class="toolbar">${ic.map((k,i)=>`<div class="tb ${i===0?'on':''}">${I[k]}</div>${i===0||i===7?'<div class="sep"></div>':''}`).join('')}</div>`;
+}
+function zoomctl(){return `<div class="zoom"><span>−</span>100%<span>+</span></div>`;}
+function chatInput(mode){
+  return `<div class="chat-in"><div class="box">
+    <div class="ph">What do you want to do?</div>
+    <div class="ctr"><div class="createdd"><span class="sp">✦</span> ${mode||'Create'} <span style="color:var(--mut)">⌄</span></div>
+      <div class="iconbtn" style="color:var(--mut)">${I.mic}</div>
+      <div class="send live" style="margin-left:auto">${I.up}</div></div>
+  </div></div>`;
+}
+function canvasView({name,canvasHtml,chatBody,chatInputHtml}){
+  return `
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0;min-height:0">
+    <div class="cv-top"><span class="bk">&larr;</span><span class="nm">${name} <span style="color:var(--mut)">&#9662;</span></span>
+      <div class="rt"><span class="gear">${I.gear}</span><button class="sharebtn" id="shareBtn">Share</button></div></div>
+    <div class="cv-body">
+      <div class="canvas">${canvasHtml||''}${toolbar()}${zoomctl()}</div>
+      <div class="chat">
+        <div class="chat-h"><b>New Chat <span style="color:var(--mut)">⌄</span></b><span class="mn">—</span></div>
+        <div class="chat-body" id="chatBody">${chatBody||'<div class="empty">No messages</div>'}</div>
+        ${chatInputHtml||chatInput()}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= ONBOARDING ================= */
+function renderOnb(){
+  app.innerHTML = `<div class="home" id="home" style="flex:1">
+    <div style="display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:30px">
+      <div class="mk" style="width:24px;height:24px"></div><b style="font-size:15px">Welcome to Luma</b></div>
+    <h2>What do you want to create today?</h2>
+    <div class="prompt" id="onbPrompt">Describe what you want to create…
+      <div class="tools"><div class="iconbtn">${I.clip}</div><div class="iconbtn">${I.mic}</div><div class="send" id="onbSend">${I.up}</div></div>
+    </div>
+    <div class="chips" id="onbChips">
+      <button class="chip" data-i="A product ad">🛍️ A product ad</button>
+      <button class="chip" data-i="Social content">🎬 Social content</button>
+      <button class="chip" data-i="A film scene">🎞️ A film scene</button>
+      <button class="chip" data-i="Something else">✨ Something else</button>
+    </div>
+    <p style="text-align:center;color:var(--mut);font-size:12px;margin-top:22px">First-run onboarding · pick an intent and the Agent builds your first asset with you</p>
+  </div>`;
+  const clar={
+    "A product ad":"Great. Drop your product photo and tell me your brand vibe — I'll storyboard three ad angles and render the first.",
+    "Social content":"Love it. What hook are you riffing on, and which platform — TikTok, Reels, or Shorts?",
+    "A film scene":"Excellent. Describe the scene and mood. I'll block the shot, set lighting, and render a first take you can direct.",
+    "Something else":"Tell me the outcome and who it's for. I'll plan the steps and make the first one.",
+  };
+  document.querySelectorAll('#onbChips .chip').forEach(c=>c.onclick=()=>{
+    const icp=c.dataset.i;
+    // transition straight into the canvas + chat flow (still first-run, no rail yet)
+    app.innerHTML = canvasView({
+      name:"UNTITLED",
+      canvasHtml:'',
+      chatBody:`<div class="msg"><div class="mav"></div><div class="mb">Welcome. Tell me what you're here to make and I'll build the first one with you.</div></div>
+        <div class="msg"><div class="mb me">${icp}</div></div>
+        <div class="msg"><div class="mav"></div><div class="mb">${clar[icp]}</div></div>
+        <div class="msg"><div class="mb me">Here's my product — go ✦</div></div>
+        <div class="msg"><div class="mav"></div><div class="mb"><div class="think" id="onbThink"><span class="d"></span> Planning the shoot, writing the prompt, rendering…</div></div></div>`,
+    });
+    setTimeout(()=>{
+      const cv=document.querySelector('.canvas');
+      cv.insertAdjacentHTML('afterbegin',
+        `<div class="canvas-asset"><div class="asset-media g1"><div class="play"></div></div><div class="asset-cap">Your first asset · draft</div></div>`);
+      const cb=document.getElementById('chatBody');
+      document.getElementById('onbThink').closest('.msg').remove();
+      cb.insertAdjacentHTML('beforeend',
+        `<div class="msg"><div class="mav"></div><div style="max-width:255px"><div class="mb" style="max-width:none">Done — and no credits spent. Want me to make variants or publish it?</div>
+         <div class="cta"><button class="cbtn pri" id="onbPub">Publish ▸</button><button class="cbtn">Make 3 variants</button><button class="cbtn">Refine</button></div></div></div>`);
+      cb.scrollTop=cb.scrollHeight;
+      document.getElementById('onbPub').onclick=()=>{
+        cb.insertAdjacentHTML('beforeend',`<div class="msg"><div class="mav"></div><div class="mb">Published. You reached your North Star — a published asset — in one session, with zero prompting skill required.</div></div>`);
+        cb.scrollTop=cb.scrollHeight;
+      };
+    },1600);
+  });
+  document.getElementById('onbSend').onclick=()=>document.querySelector('#onbChips .chip').click();
+}
+
+/* ================= FREE-TO-VALUE ================= */
+function renderFtv(){
+  window._free=3;
+  app.innerHTML = sideBar('Boards','✦ Free tier · 3 of 3 generations left this week') +
+    canvasView({
+      name:"UNTITLED",
+      canvasHtml:'',
+      chatBody:`<div class="msg"><div class="mb me">A cozy morning latte ad, warm light, slow steam</div></div>
+        <div class="empty" id="ftvHint" style="margin:8px auto">Press the white arrow to generate — free, no card.</div>`,
+      chatInputHtml:`<div class="chat-in"><div class="box">
+        <div class="ph" style="color:var(--soft)">A cozy morning latte ad, warm light, slow steam</div>
+        <div class="ctr"><div class="createdd"><span class="sp">✦</span> Create <span style="color:var(--mut)">⌄</span></div>
+          <div class="iconbtn" style="color:var(--mut)">${I.mic}</div>
+          <div class="send live" id="ftvSend" style="margin-left:auto">${I.up}</div></div></div></div>`,
+    });
+  document.getElementById('ftvSend').onclick=ftvGen;
+}
+function ftvGen(){
+  if(window._free<=0) return;
+  const cb=document.getElementById('chatBody'); const h=document.getElementById('ftvHint'); if(h) h.remove();
+  cb.insertAdjacentHTML('beforeend',`<div class="msg" id="ftvThinkMsg"><div class="mav"></div><div class="mb"><div class="think"><span class="d"></span> Rendering your free draft…</div></div></div>`);
+  cb.scrollTop=cb.scrollHeight;
+  setTimeout(()=>{
+    window._free--;
+    document.querySelector('.creds').innerHTML = `✦ Free tier · ${window._free} of 3 generations left this week`;
+    const cv=document.querySelector('.canvas'); cv.querySelector('.canvas-asset')?.remove();
+    cv.insertAdjacentHTML('afterbegin',
+      `<div class="canvas-asset"><div class="asset-media g3"><div class="play"></div><div class="wm">Made with Luma · free</div></div><div class="asset-cap">Latte ad · watermarked free draft</div></div>`);
+    document.getElementById('ftvThinkMsg')?.remove();
+    cb.insertAdjacentHTML('beforeend',`<div class="msg"><div class="mav"></div><div class="mb">Done — a real, finished asset, free and before any paywall. ✓</div></div>`);
+    if(window._free<=1){
+      cb.insertAdjacentHTML('beforeend',
+        `<div class="msg"><div class="mav"></div><div style="max-width:255px"><div class="sheet">
+          <b style="font-size:13.5px">You're on a roll — ${window._free} free left</b>
+          <div class="note">Upgrade to remove the watermark, unlock HD, and publish straight to your channels. The nudge appears <i>after</i> value, not before it.</div>
+          <div class="cta" style="margin-top:9px"><button class="cbtn pri">See Plus</button><button class="cbtn" onclick="ftvGen()">Keep creating free</button></div>
+        </div></div></div>`);
+    }
+    cb.scrollTop=cb.scrollHeight;
+  },1300);
+}
+
+/* ================= NATIVE PUBLISHING ================= */
+function renderPub(){
+  window._sel=new Set(["TikTok","Instagram"]); window._attr=true;
+  app.innerHTML = sideBar('Boards') + canvasView({
+    name:"LIP BALM ADS",
+    canvasHtml:`<div class="canvas-asset"><div class="asset-media g2"><div class="play"></div></div><div class="asset-cap">Finished asset · ready to publish</div></div>`,
+    chatBody:`<div class="empty">Click <b style="color:#fff">Share</b> (top-right) to open one-tap publishing.</div>`,
+  });
+  document.getElementById('shareBtn').onclick=pubOpen;
+}
+function pubOpen(){
+  const cb=document.getElementById('chatBody');
+  const plats=[["TikTok","TT","#69C9D0"],["Instagram","IG","#E1306C"],["YouTube","YT","#FF0000"],["LinkedIn","in","#0A66C2"],["X","X","#bbbbbb"]];
+  cb.innerHTML=`<div class="sheet"><b style="font-size:13.5px">Publish to</b>
+    <div style="margin-top:10px" id="pubList">${plats.map(p=>`<div class="plat ${window._sel.has(p[0])?'on':''}" data-n="${p[0]}"><div class="pic" style="background:${p[2]}">${p[1]}</div><div class="pn">${p[0]}</div><div class="ck">✓</div></div>`).join('')}</div>
+    <div class="tgl"><div><b style="font-size:12.5px">"Made with Luma" attribution</b><div style="font-size:11px;color:var(--mut)">Removable on Pro — a feature, not a tax</div></div><div class="sw" id="pubSw"></div></div>
+    <div class="cta" style="margin-top:10px"><button class="cbtn pri" id="pubGo">Publish now</button></div></div>`;
+  document.querySelectorAll('#pubList .plat').forEach(p=>p.onclick=()=>{
+    const n=p.dataset.n; window._sel.has(n)?window._sel.delete(n):window._sel.add(n); p.classList.toggle('on');
+  });
+  document.getElementById('pubSw').onclick=function(){window._attr=!window._attr;this.classList.toggle('off',!window._attr);};
+  document.getElementById('pubGo').onclick=pubGo;
+}
+function pubGo(){
+  const cb=document.getElementById('chatBody');
+  const list=[...window._sel].join(', ')||'no platforms';
+  cb.innerHTML=`<div class="sheet"><b style="font-size:14px;color:#27e0b3">✓ Published to ${list}</b>
+    <div class="note">${window._attr?'Carrying a "Made with Luma" attribution.':'Attribution removed (Pro tier).'}</div>
+    ${window._attr?`<div class="loop">
+      <div class="n">Published asset</div><div class="n">Audience sees "Made with Luma"</div>
+      <div class="n">Taps through to /try</div><div class="n hi">New signup → publishes their own</div></div>
+      <div class="stat"><div class="s"><b>K&gt;0.3</b><span>target loop factor</span></div><div class="s"><b>+25%</b><span>WPA / user target</span></div></div>`
+      :`<div class="note" style="color:#ff8f8f">Loop is weaker without attribution — the tradeoff the experiment measures.</div>`}
+  </div>`;
+}
+
+/* ================= E-COMMERCE STUDIO ================= */
+function renderEcom(){
+  app.innerHTML = sideBar('Boards') + `<div class="home"><h2>E-commerce Studio</h2>
+    <div style="max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:9px">
+      <div class="field"><div class="fi">🛍️</div><div><b>Connected: ilika — Shopify</b><br><span>12 products synced · brand kit detected</span></div><div class="live">● Live</div></div>
+      <div class="field"><div class="fi">📦</div><div><b>Selected product: Lip Balm (Coral)</b><br><span>Auto-pulled image, price, and copy</span></div></div>
+      <button class="genbtn" id="ecomGo">Generate a week of content ✦</button>
+    </div>
+    <div id="ecomOut"></div></div>`;
+  document.getElementById('ecomGo').onclick=ecomGen;
+}
+function ecomGen(){
+  const out=document.getElementById('ecomOut'); const btn=document.getElementById('ecomGo'); btn.disabled=true; btn.style.opacity=.55;
+  out.innerHTML=`<p style="text-align:center;color:var(--mut);font-size:13px;margin-top:18px"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:7px"></span>Generating 7 days of ads, UGC, and showcases on-brand…</p>`;
+  const items=[["Mon","UGC unboxing","g4"],["Tue","Hero ad","g2"],["Wed","Lifestyle","g3"],["Thu","Review reel","g6"],["Fri","Promo / sale","g5"],["Sat","Tutorial","g1"],["Sun","Testimonial","g4"]];
+  setTimeout(()=>{
+    out.innerHTML=`<div class="tabsrow" style="margin-top:24px"><div class="lf"><b>Your week — ready to publish</b></div></div>
+      <div class="grid" id="eg">${items.map(it=>`<div class="bcard tile ${it[2]}" style="min-height:120px"><div class="ttl" style="color:#fff">${it[0]} · ${it[1]}</div><div class="pv" style="height:64px"><div class="${it[2]}"></div><div class="${it[2]}" style="opacity:.7"></div></div></div>`).join('')}</div>
+      <div style="max-width:1000px;margin:16px auto 0;display:flex;gap:10px"><button class="cbtn pri">Publish all to channels ▸</button><button class="cbtn">Push to ad account</button></div>
+      <div class="stat" style="max-width:1000px;margin:16px auto 0"><div class="s"><b>7</b><span>assets in one pass</span></div><div class="s"><b>weekly</b><span>recurring cadence</span></div><div class="s"><b>1.5×+</b><span>target W4 retention vs creators</span></div></div>`;
+    const g=document.getElementById('eg'); [...g.children].forEach((t,i)=>setTimeout(()=>t.classList.add('show'),i*110));
+  },1400);
+}
+
+/* ----- router ----- */
+const app=document.getElementById('app'), ctx=document.getElementById('ctx');
+const R={onb:renderOnb,ftv:renderFtv,pub:renderPub,ecom:renderEcom};
+function go(k){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===k));
+  const m=META[k];
+  ctx.className='ctx p'+m.ph;
+  ctx.innerHTML=`<div class="tg">${m.tag}</div><h1>${m.h}</h1><div class="why"><b>Why</b><span>${m.why}</span></div>`;
+  R[k]();
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.p));
+go('onb');
+</script>
+</body>
+</html>
