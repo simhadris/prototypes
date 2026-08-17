@@ -300,6 +300,7 @@ function renderOnb(){
   };
   document.querySelectorAll('#onbChips .chip').forEach(c=>c.onclick=()=>{
     const icp=c.dataset.i;
+    // Test change to CodeRabbit
     // transition straight into the canvas + chat flow (still first-run, no rail yet)
     app.innerHTML = canvasView({
       name:"UNTITLED",
